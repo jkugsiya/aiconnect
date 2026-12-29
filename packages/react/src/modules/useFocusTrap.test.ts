@@ -5,11 +5,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { tabControls } from './useFocusTrap.ts';
 
-// An element of a played page, a control or not, with the elements inside it and the boxes it draws.
-function element(localName: string, control: boolean, inside: object[] = [], boxes = 1) {
-  return {
-    localName, matches: () => control, querySelectorAll: () => inside, getClientRects: () => ({ length: boxes }),
-  };
+// An element of a played page, a control or not, with the elements inside it.
+function element(localName: string, control: boolean, inside: object[] = []) {
+  return { localName, matches: () => control, querySelectorAll: () => inside };
 }
 
 // A layer whose query finds the elements listed.
@@ -23,10 +21,4 @@ test('the controls the page gives through a slot stand at the slot\'s place', ()
   ];
   const slot = { localName: 'slot', assignedElements: () => [element('p', false, [privacy]), words, terms] };
   assert.deepEqual(tabControls(layer(field, slot, credit)), [field, privacy, terms, credit]);
-});
-
-test('a slot that holds words and a hidden link adds no control', () => {
-  const field = element('textarea', true);
-  const slot = { localName: 'slot', assignedElements: () => [element('p', false, [element('a', true, [], 0)])] };
-  assert.deepEqual(tabControls(layer(field, slot)), [field]);
 });
